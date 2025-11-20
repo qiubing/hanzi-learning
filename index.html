@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 汉字笔画学习工具</title>
+    <!-- 引入 Hanzi Writer -->
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    <!-- 引入 pinyin-pro 用于获取拼音 -->
+    <script src="https://unpkg.com/pinyin-pro"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f4f8;
+            padding-top: 50px;
+        }
+        h1 { color: #333; }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            font-size: 18px;
+            width: 60px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #45a049; }
+        
+        /* 显示区域 */
+        #pinyin-display {
+            font-size: 32px;
+            color: #e91e63;
+            font-weight: bold;
+            margin-bottom: 10px;
+            height: 40px;
+        }
+        #character-target-div {
+            margin: 0 auto;
+            /* 给容器加个边框模拟简单的外框，内部田字格由库生成 */
+            border: 1px solid #eee; 
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .control-btn {
+            background-color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ AI 汉字书写老师</h1>
+        
+        <div class="input-group">
+            <input type="text" id="charInput" maxlength="1" placeholder="字" value="爱">
+            <button onclick="loadCharacter()">开始学习</button>
+        </div>
+
+        <!-- 拼音显示 -->
+        <div id="pinyin-display">ài</div>
+
+        <!-- 田字格绘制区域 -->
+        <div id="character-target-div"></div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="writer.animateCharacter()">✍️ 重写一遍</button>
+            <button class="control-btn" onclick="speakCharacter()">🔊 读给我听</button>
+            <button class="control-btn" onclick="writer.quiz()">📝 我来写写看</button>
+        </div>
+    </div>
+
+    <script>
+        let writer;
+        const { pinyin } = pinyinPro;
+
+        // 初始化
+        window.onload = function() {
+            loadCharacter();
+        };
+
+        function loadCharacter() {
+            const char = document.getElementById('charInput').value;
+            if (!char) return;
+
+            // 1. 更新拼音
+            const py = pinyin(char, { toneType: 'symbol' });
+            document.getElementById('pinyin-display').innerText = py;
+
+            // 2. 清空旧的 canvas
+            document.getElementById('character-target-div').innerHTML = '';
+
+            // 3. 初始化 HanziWriter
+            writer = HanziWriter.create('character-target-div', char, {
+                width: 300,
+                height: 300,
+                padding: 5,
+                showOutline: true, // 显示浅灰色轮廓
+                strokeAnimationSpeed: 1, // 书写速度
+                delayBetweenStrokes: 200, // 笔画间隔
+                showCharacter: false, // 初始不显示黑色字，只显示轮廓，等待动画
+                
+                // 田字格样式配置
+                showHintAfterMisses: 1,
+                highlightOnComplete: true,
+                padding: 5,
+                // 自定义田字格背景 (HanziWriter 自带田字格支持)
+                backgroundType: 'tian', // 'tian' 是田字格, 'mi' 是米字格
+                strokeColor: '#333',
+                outlineColor: '#ddd',
+                drawingWidth: 20, // 笔画粗细
+            });
+
+            // 加载完成后自动播放动画
+            writer.animateCharacter();
+            
+            // 自动朗读
+            // speakCharacter(); 
+        }
+
+        // 语音朗读功能 (使用浏览器原生 API)
+        function speakCharacter() {
+            const char = document.getElementById('charInput').value;
+            const utterance = new SpeechSynthesisUtterance(char);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.8; // 语速稍慢
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
